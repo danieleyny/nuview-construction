@@ -11,21 +11,17 @@ type Props = {
   once?: boolean;
 };
 
-export default function Reveal({ children, delay = 0, y = 40, className, once = true }: Props) {
+export default function Reveal({ children, delay = 0, y = 36, className, once = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once, margin: "-10% 0px -10% 0px" });
 
   const variants: Variants = {
-    hidden: { opacity: 0, y, filter: "blur(8px)" },
+    hidden: { opacity: 0, y, filter: "blur(10px)" },
     visible: {
       opacity: 1,
       y: 0,
       filter: "blur(0px)",
-      transition: {
-        duration: 1.1,
-        delay,
-        ease: [0.16, 1, 0.3, 1],
-      },
+      transition: { duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] },
     },
   };
 

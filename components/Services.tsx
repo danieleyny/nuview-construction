@@ -2,107 +2,106 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { useRef } from "react";
 import { services } from "@/lib/data";
 import Reveal from "./Reveal";
+import ScrambleText from "./ScrambleText";
 
 export default function Services() {
-  const [active, setActive] = useState<number | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+
+  // Horizontal scroll: move track by -75% over the scroll range
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
 
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-32 md:py-48">
-      <div className="grid-lines absolute inset-0 mask-fade-t opacity-70" />
+    <section ref={ref} className="relative bg-graphite-950" style={{ height: `${services.length * 60}vh` }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <div className="grid-blueprint absolute inset-0 opacity-40 mask-radial" />
+        <div className="mesh-glow -left-40 bottom-0 opacity-50" />
 
-      <div className="relative mx-auto max-w-[1600px] px-6 md:px-10">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <Reveal>
-              <div className="mb-8 flex items-center gap-4">
-                <div className="h-px w-12 bg-gold-500" />
-                <span className="eyebrow">Capabilities</span>
+        <div className="relative z-10 mx-auto mb-10 w-full max-w-[1600px] px-6 md:px-10">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <Reveal>
+                <div className="mb-5 flex items-center gap-3">
+                  <span className="h-px w-10 bg-volt-300" />
+                  <span className="eyebrow">
+                    <ScrambleText text="Capabilities · 06" speed={40} />
+                  </span>
+                </div>
+              </Reveal>
+              <Reveal delay={0.08}>
+                <h2 className="display max-w-[18ch] text-balance text-4xl leading-[0.95] tracking-tightest text-bone-50 md:text-6xl lg:text-7xl">
+                  Full-scope <span className="italic text-volt-300">construction,</span> end to end.
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.15}>
+              <div className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-bone-400 md:block">
+                Scroll ↓ to traverse →
               </div>
             </Reveal>
-            <Reveal delay={0.1}>
-              <h2 className="display text-4xl leading-[1.02] tracking-tight text-bone-50 md:text-6xl lg:text-7xl">
-                Full-scope
-                <br />
-                <span className="italic text-gold-500">construction</span>
-                <br />
-                expertise.
-              </h2>
-            </Reveal>
-            <Reveal delay={0.2}>
-              <p className="mt-8 max-w-md text-pretty leading-relaxed text-bone-300">
-                From single-room remodels to ground-up commercial builds, we operate across every scale —
-                with the same discipline, the same standards, and the same people who answer their phones.
-              </p>
-            </Reveal>
           </div>
+        </div>
 
-          <div className="md:col-span-7">
-            <ul className="border-t border-bone-400/15">
-              {services.map((s, i) => (
-                <ServiceRow key={s.slug} s={s} i={i} active={active === i} onHover={() => setActive(i)} onLeave={() => setActive(null)} />
-              ))}
-            </ul>
-          </div>
+        <div className="relative z-10 w-full overflow-hidden">
+          <motion.div style={{ x }} className="flex w-max gap-6 px-6 md:gap-10 md:px-10 will-animate">
+            {services.map((s, i) => (
+              <ServiceCard key={s.slug} s={s} index={i} />
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>
   );
 }
 
-function ServiceRow({
-  s,
-  i,
-  active,
-  onHover,
-  onLeave,
-}: {
-  s: typeof services[number];
-  i: number;
-  active: boolean;
-  onHover: () => void;
-  onLeave: () => void;
-}) {
+function ServiceCard({ s, index }: { s: typeof services[number]; index: number }) {
   return (
-    <Reveal delay={i * 0.05}>
-      <li
-        onMouseEnter={onHover}
-        onMouseLeave={onLeave}
-        className="group relative border-b border-bone-400/15"
-      >
-        <Link
-          href={`/services#${s.slug}`}
-          className="relative grid grid-cols-12 items-center gap-6 py-8 transition-colors duration-500 md:py-10"
-        >
-          <span className="col-span-2 font-mono text-xs text-gold-500 md:col-span-1">{s.number}</span>
-          <div className="col-span-10 md:col-span-7">
-            <h3 className="display text-2xl leading-tight tracking-tight text-bone-100 transition-colors duration-500 group-hover:text-gold-500 md:text-4xl">
-              {s.title}
-            </h3>
-            <p className="mt-2 hidden text-sm text-bone-400 md:block">{s.short}</p>
-          </div>
-          <div className="col-span-12 flex items-center justify-end md:col-span-4">
-            <ArrowUpRight
-              size={22}
-              strokeWidth={1.25}
-              className="text-bone-400 transition-all duration-500 group-hover:translate-x-2 group-hover:-translate-y-2 group-hover:text-gold-500"
-            />
-          </div>
+    <Link
+      href={`/services#${s.slug}`}
+      className="group relative block h-[62vh] w-[82vw] shrink-0 overflow-hidden border border-bone-400/10 bg-graphite-800 md:h-[70vh] md:w-[54vw] lg:w-[42vw]"
+    >
+      <Image
+        src={s.image}
+        alt={s.title}
+        fill
+        sizes="(max-width: 768px) 85vw, 45vw"
+        className="object-cover transition-transform duration-[1600ms] group-hover:scale-[1.07]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-graphite-950 via-graphite-950/50 to-graphite-950/10" />
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.9 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-none absolute right-8 top-1/2 hidden h-40 w-56 -translate-y-1/2 overflow-hidden border border-gold-500/20 xl:block"
-          >
-            <Image src={s.image} alt={s.title} fill sizes="224px" className="object-cover" />
-          </motion.div>
-        </Link>
-      </li>
-    </Reveal>
+      <div className="absolute inset-0 flex flex-col justify-between p-8 md:p-12">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-volt-300">
+            {s.number} / 06
+          </span>
+          <div className="flex h-11 w-11 items-center justify-center border border-bone-200/25 text-bone-100 transition-all duration-500 group-hover:border-volt-300 group-hover:bg-volt-300 group-hover:text-graphite-950">
+            <ArrowUpRight size={16} strokeWidth={1.5} />
+          </div>
+        </div>
+
+        <div>
+          <h3 className="display text-3xl leading-[0.95] tracking-tightest text-bone-50 md:text-5xl lg:text-6xl">
+            {s.title}
+          </h3>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-bone-200 md:text-base">
+            {s.short}
+          </p>
+          <div className="mt-6 hairline" />
+          <div className="mt-4 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.25em] text-bone-300">
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <span className="h-px w-6 bg-bone-400/40" />
+            <span className="transition-colors group-hover:text-volt-300">Explore service</span>
+          </div>
+        </div>
+      </div>
+    </Link>
   );
 }
